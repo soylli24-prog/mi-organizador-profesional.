@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#172b4d">
+  <meta name="description" content="Organizador personal de ingeniería civil, música y formación profesional.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Mi organizador">
+  <title>Mi organizador profesional</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    :root {
+      --bg: #f3f6fa; --surface: #fff; --surface-2: #f7f9fc; --ink: #172b4d;
+      --muted: #64748b; --line: #e2e8f0; --blue: #2563eb; --blue-soft: #eaf1ff;
+      --green: #0f8a6a; --green-soft: #e7f7f1; --purple: #7654c5; --purple-soft: #f0ecff;
+      --orange: #bd6b1c; --orange-soft: #fff3e5; --danger: #c24141;
+      --shadow: 0 10px 30px rgba(15, 35, 65, .07); --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app { max-width: 900px; margin: 0 auto; min-height: 100dvh; padding: 0 14px 100px; }
+    header { padding: 22px 4px 14px; display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+    .eyebrow { color: var(--muted); font-size: 11px; text-transform: uppercase; font-weight: 800; letter-spacing: .12em; }
+    h1 { margin: 3px 0 0; font-size: clamp(24px, 6vw, 32px); letter-spacing: -.04em; line-height: 1.1; }
+    .sub { color: var(--muted); margin: 8px 0 0; font-size: 13px; max-width: 520px; }
+    .head-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .icon-btn, .ghost-btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 12px; padding: 9px 11px; box-shadow: 0 2px 6px rgba(0,0,0,.02); }
+    .tabs { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; background: #e7edf5; padding: 5px; border-radius: 15px; position: sticky; top: 0; z-index: 10; }
+    .tab { border: 0; background: transparent; color: #52627a; font-weight: 750; border-radius: 11px; padding: 11px 5px; font-size: 13px; }
+    .tab.active { background: var(--surface); color: var(--ink); box-shadow: 0 3px 12px rgba(20,40,70,.09); }
+    main { padding-top: 16px; }
+    .view { display: none; animation: fade .18s ease-out; }
+    .view.active { display: block; }
+    @keyframes fade { from { opacity: .55; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+    .hero { border-radius: var(--radius); padding: 19px; color: white; box-shadow: var(--shadow); margin-bottom: 14px; }
+    .hero.blue { background: linear-gradient(120deg,#173b70,#2864b6); }
+    .hero.green { background: linear-gradient(120deg,#075b4f,#159b78); }
+    .hero.purple { background: linear-gradient(120deg,#49358b,#8066cf); }
+    .hero .small { font-size: 12px; opacity: .82; font-weight: 650; }
+    .hero h2 { margin: 3px 0 6px; font-size: 23px; letter-spacing: -.025em; }
+    .hero p { margin: 0; font-size: 13px; opacity: .9; max-width: 620px; }
+    .progress-row { display:flex; align-items:center; gap: 10px; margin-top: 15px; }
+    .progress-track { flex: 1; height: 8px; border-radius: 99px; background: rgba(255,255,255,.24); overflow: hidden; }
+    .progress-fill { height: 100%; background: white; border-radius: inherit; width: 0; transition: width .2s; }
+    .progress-label { font-size: 12px; font-weight: 800; min-width: 38px; text-align: right; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 12px; min-width: 0; }
+    .card h3 { font-size: 16px; margin: 0 0 4px; letter-spacing: -.015em; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .section-head { display:flex; justify-content:space-between; gap: 12px; align-items:center; margin: 20px 2px 10px; }
+    .section-head h3 { margin:0; font-size: 17px; }
+    .pill { display:inline-flex; align-items:center; padding: 4px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; background: var(--blue-soft); color: var(--blue); }
+    .pill.green { background: var(--green-soft); color: var(--green); }
+    .pill.purple { background: var(--purple-soft); color: var(--purple); }
+    .pill.orange { background: var(--orange-soft); color: var(--orange); }
+    .topic { padding: 0; overflow:hidden; }
+    .topic summary { list-style:none; cursor:pointer; padding: 15px 16px; display:flex; align-items:center; justify-content:space-between; gap: 10px; }
+    .topic summary::-webkit-details-marker { display:none; }
+    .topic-title { font-weight:800; font-size:14px; }
+    .topic-meta { color:var(--muted); font-size:12px; }
+    .topic-body { padding: 0 16px 15px; border-top: 1px solid var(--line); }
+    .checkline { display:flex; align-items:flex-start; gap:10px; padding:9px 0; border-bottom:1px solid #eef2f6; font-size:13px; }
+    .checkline:last-child { border-bottom:0; }
+    input[type="checkbox"] { width:18px; height:18px; accent-color:var(--blue); flex:0 0 auto; margin:1px 0 0; }
+    .checkline.done span { color:#8491a3; text-decoration:line-through; }
+    .field { display:flex; flex-direction:column; gap:5px; margin:9px 0; }
+    .field label { font-weight:750; font-size:12px; color:#42536b; }
+    .field input, .field select, .field textarea { width:100%; border:1px solid var(--line); border-radius:11px; padding:10px 11px; background:#fff; color:var(--ink); outline:none; }
+    .field textarea { min-height:78px; resize:vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color:#8aacef; box-shadow:0 0 0 3px #eaf1ff; }
+    .btn { border:0; border-radius:11px; padding:10px 14px; font-weight:800; background:var(--blue); color:white; }
+    .btn.green { background:var(--green); }
+    .btn.purple { background:var(--purple); }
+    .btn.light { background:var(--blue-soft); color:var(--blue); }
+    .btn.danger { background:#fff0f0; color:var(--danger); }
+    .btn.full { width:100%; }
+    .btn-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    .routine { display:grid; grid-template-columns:1fr auto; gap:6px 12px; align-items:center; padding:9px 0; border-bottom:1px solid #eef2f6; font-size:13px; }
+    .routine:last-child { border-bottom:0; }
+    .minutes { color:var(--muted); font-weight:800; font-size:12px; }
+    .log-item { border-left:3px solid #9bb6e9; padding:8px 0 8px 12px; margin:10px 0; }
+    .log-item strong { font-size:13px; }
+    .log-item p { margin:3px 0 0; color:var(--muted); font-size:12px; white-space:pre-wrap; }
+    .empty { padding:16px; text-align:center; color:var(--muted); font-size:13px; background:var(--surface-2); border-radius:12px; }
+    .reminder-item { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding:11px 0; border-bottom:1px solid #eef2f6; }
+    .reminder-item:last-child { border-bottom:0; }
+    .reminder-item strong { display:block; font-size:13px; }
+    .reminder-item small { color:var(--muted); }
+    .footer-note { color:var(--muted); font-size:11px; padding: 10px 4px 24px; }
+    .notice { background:#fff8e9; border:1px solid #f5dfb7; color:#80521b; border-radius:12px; padding:11px 12px; font-size:12px; margin:12px 0; }
+    dialog { border:0; border-radius:18px; width:min(500px,calc(100% - 24px)); padding:0; box-shadow:0 25px 80px rgba(10,20,40,.3); color:var(--ink); }
+    dialog::backdrop { background:rgba(10,22,40,.52); backdrop-filter:blur(3px); }
+    .modal-head { padding:17px 18px 10px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); }
+    .modal-head h3 { margin:0; }
+    .modal-body { padding:12px 18px 18px; }
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .close { border:0; background:transparent; font-size:22px; color:var(--muted); }
+    .hidden { display:none!important; }
+    @media (max-width:560px) {
+      .app { padding-left:11px; padding-right:11px; }
+      header { padding-top:17px; }
+      .head-actions .label { display:none; }
+      .grid-2 { grid-template-columns:1fr 1fr; gap:8px; }
+      .grid-2 .card { padding:12px; }
+      .tabs { gap:3px; }
+      .tab { font-size:11px; padding:10px 3px; }
+      .hero { padding:16px; }
+      .two-col { grid-template-columns:1fr; }
+    }
+    .tabs{grid-template-columns:repeat(4,1fr);position:fixed;top:auto;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:900px;border-radius:18px 18px 0 0;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px rgba(15,35,65,.12)}
+    .app{padding-bottom:110px}
+    .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .stat{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:12px}
+    .stat b{display:block;font-size:22px;letter-spacing:-.03em}
+    .week{display:flex;gap:6px;margin-top:12px}
+    .dot{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+    .dot i{display:block;height:26px;border-radius:8px;background:var(--line);margin-bottom:3px}
+    .dot.on i{background:var(--green)}
+    .dot.now span{font-weight:800;color:var(--ink)}
+    .agenda-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #eef2f6}
+    .agenda-item:last-child{border-bottom:0}
+    .agenda-time{min-width:52px;font-weight:800;font-size:13px}
+    .chips{display:flex;gap:6px;flex-wrap:wrap}
+    .chip{border:1px solid var(--line);background:var(--surface-2);border-radius:99px;padding:7px 11px;font-size:12px;font-weight:700;color:var(--ink)}
+    .song{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eef2f6;font-size:13px}
+    .song span{flex:1}.song.done span{text-decoration:line-through;color:#8491a3}
+    .song button{border:0;background:transparent;color:var(--muted);font-size:18px}
+    .inline{display:flex;gap:8px;margin-top:8px}
+    .inline input{flex:1;min-width:0;border:1px solid var(--line);border-radius:11px;padding:9px 10px}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <div class="eyebrow">Plan personal · 90 días</div>
+      <h1>Mi organizador profesional</h1>
+      <p class="sub" id="todayText">Ingeniería, música y formación en un solo lugar.</p>
+    </div>
+    <div class="head-actions">
+      <button class="icon-btn hidden" id="installBtn" title="Instalar aplicación">↓ <span class="label">Instalar</span></button>
+      <button class="icon-btn" id="notifyBtn" title="Activar notificaciones y probar vibración">♧ <span class="label">Avisos</span></button>
+      <button class="icon-btn" id="reminderBtn" title="Crear recordatorio">＋ <span class="label">Recordar</span></button>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Secciones principales">
+    <button class="tab active" data-view="today">Hoy</button>
+    <button class="tab" data-view="engineering">Ingeniería</button>
+    <button class="tab" data-view="music">Música</button>
+    <button class="tab" data-view="studies">Estudios</button>
+  </nav>
+
+  <main>
+    <section class="view active" id="view-today">
+      <div class="section-head"><h3>Agenda de hoy</h3><span class="pill" id="agendaCount">0 avisos</span></div>
+      <div class="card" id="agendaList"></div>
+      <div class="section-head"><h3>Racha y semana</h3><span class="pill green" id="streakPill">0 días</span></div>
+      <div class="card"><div class="stat-row" id="statRow"></div><div class="week" id="weekDots"></div></div>
+    </section>
+
+    <section class="view" id="view-engineering">
+      <div class="hero blue">
+        <div class="small">VENTANA 1 · APRENDIZAJE EN OBRA Y OFICINA</div>
+        <h2>Ingeniería civil</h2>
+        <p>Enfocado en obra pública: normativa, valorizaciones, adicionales, recepción y documentación contractual. Registra también lo que observes en campo.</p>
+        <div class="progress-row"><div class="progress-track"><div class="progress-fill" id="engProgress"></div></div><div class="progress-label" id="engPct">0%</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="muted">Temas técnicos</div><div style="font-size:25px;font-weight:850" id="engTopics">8</div><div class="muted">Módulos para estudiar</div></div>
+        <div class="card"><div class="muted">Aprendizajes registrados</div><div style="font-size:25px;font-weight:850" id="fieldCount">0</div><div class="muted">Notas de obra</div></div>
+      </div>
+      <div class="section-head"><h3>Ruta de documentación de obra</h3><span class="pill">Plan de estudio</span></div>
+      <div id="engineeringTopics"></div>
+      <div class="section-head"><h3>Bitácora de obra</h3><span class="pill green">Aprender en campo</span></div>
+      <div class="card">
+        <p class="muted" style="margin-top:0">Registra una actividad observada, el procedimiento, la documentación relacionada y tus dudas.</p>
+        <form id="fieldForm">
+          <div class="two-col">
+            <div class="field"><label for="fieldDate">Fecha</label><input id="fieldDate" type="date" required></div>
+            <div class="field"><label for="fieldType">Tipo de actividad</label><select id="fieldType"><option>Valorizaciones</option><option>Adicionales / deductivos</option><option>Control de calidad</option><option>Avance de obra</option><option>Planos y metrados</option><option>Otra actividad</option></select></div>
+          </div>
+          <div class="field"><label for="fieldActivity">¿Qué actividad observaste?</label><input id="fieldActivity" required placeholder="Ej. revisión de metrados ejecutados"></div>
+          <div class="field"><label for="fieldLearning">¿Qué aprendiste o qué documento revisaste?</label><textarea id="fieldLearning" placeholder="Describe el procedimiento, responsables, sustento o documento..."></textarea></div>
+          <div class="field"><label for="fieldQuestion">Dudas pendientes</label><textarea id="fieldQuestion" placeholder="¿Qué necesitas consultar o investigar?"></textarea></div>
+          <button class="btn full" type="submit">Guardar aprendizaje de obra</button>
+        </form>
+        <div id="fieldLogs"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-music">
+      <div class="hero green">
+        <div class="small">VENTANA 2 · CARRERA MUSICAL</div>
+        <h2>Práctica vocal</h2>
+        <p>De lunes a sábado: una hora de técnica vocal. Domingo: canto libre, sin rutina técnica obligatoria.</p>
+        <div class="progress-row"><div class="progress-track"><div class="progress-fill" id="musicProgress"></div></div><div class="progress-label" id="musicPct">0/6</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="muted">Meta semanal</div><div style="font-size:25px;font-weight:850">6 horas</div><div class="muted">Lunes a sábado · 60 min por día</div></div>
+        <div class="card"><div class="muted">Sesiones registradas</div><div style="font-size:25px;font-weight:850" id="musicCount">0</div><div class="muted">Esta semana</div></div>
+      </div>
+      <div class="section-head"><h3>Meta de presentación</h3><span class="pill green" id="goalDays">Sin fecha</span></div>
+      <div class="card">
+        <div class="two-col"><div class="field"><label for="goalTitle">Meta</label><input id="goalTitle" placeholder="Ej. mini concierto en Jaén"></div><div class="field"><label for="goalDate">Fecha objetivo</label><input id="goalDate" type="date"></div></div>
+        <div class="progress-track" style="background:var(--line);margin:6px 0"><div class="progress-fill" id="goalFill" style="background:var(--green)"></div></div>
+        <div class="muted" id="goalText">Repertorio: 0/0 canciones listas</div>
+        <div id="songList"></div>
+        <div class="inline"><input id="songName" placeholder="Añadir canción al repertorio"><button class="btn green" id="addSong" type="button">Añadir</button></div>
+      </div>
+      <div class="section-head"><h3>Rutina de práctica vocal</h3><span class="pill green">60 minutos</span></div>
+      <div class="card">
+        <div class="routine"><span>Calentamiento vocal suave</span><span class="minutes">10 min</span></div>
+        <div class="routine"><span>Respiración y coordinación</span><span class="minutes">15 min</span></div>
+        <div class="routine"><span>Resonancia y colocación</span><span class="minutes">15 min</span></div>
+        <div class="routine"><span>Agilidad y afinación</span><span class="minutes">10 min</span></div>
+        <div class="routine"><span>Extensión y control sin forzar</span><span class="minutes">10 min</span></div>
+        <div class="notice">Ajusta o detén la práctica si aparece dolor, ronquera creciente o fatiga vocal. No fuerces notas altas para completar la rutina.</div>
+      </div>
+      <div class="section-head"><h3>Registrar una sesión</h3><span class="pill green">Domingo libre</span></div>
+      <div class="card">
+        <form id="musicForm">
+          <div class="two-col">
+            <div class="field"><label for="musicDate">Fecha</label><input id="musicDate" type="date" required></div>
+            <div class="field"><label for="musicMinutes">Duración (minutos)</label><input id="musicMinutes" type="number" min="1" max="300" value="60" required></div>
+          </div>
+          <div class="field"><label for="musicFocus">Enfoque o canción</label><input id="musicFocus" placeholder="Ej. coordinación vocal, afinación, repertorio..."></div>
+          <div class="field"><label for="musicNotes">Observaciones</label><textarea id="musicNotes" placeholder="¿Cómo se sintió la voz? ¿Qué mejoró? ¿Qué debes cuidar?"></textarea></div>
+          <button class="btn green full" type="submit">Guardar sesión</button>
+        </form>
+        <div id="musicLogs"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-studies">
+      <div class="hero purple">
+        <div class="small">VENTANA 3 · FORMACIÓN PROFESIONAL</div>
+        <h2>Estudios y especializaciones</h2>
+        <p>Organiza cursos, software y certificaciones. Mantén pocos cursos activos y registra los resultados prácticos.</p>
+        <div class="progress-row"><div class="progress-track"><div class="progress-fill" id="studyProgress"></div></div><div class="progress-label" id="studyPct">0%</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="muted">Cursos activos</div><div style="font-size:25px;font-weight:850" id="courseCount">4</div><div class="muted">Rutas de formación</div></div>
+        <div class="card"><div class="muted">Módulos completados</div><div style="font-size:25px;font-weight:850" id="courseDone">0</div><div class="muted">Avance registrado</div></div>
+      </div>
+      <div class="section-head"><h3>Rutas sugeridas</h3><button class="ghost-btn" id="addCourseBtn">＋ Añadir curso</button></div>
+      <div id="coursesList"></div>
+      <div class="section-head"><h3>Mi plan de formación</h3></div>
+      <div class="card">
+        <p class="muted" style="margin-top:0">Orden recomendado: primero contrataciones del Estado y S10 (la base de valorizaciones y adicionales); después control de cronograma con MS Project; luego BIM con Revit.</p>
+        <div class="notice">Para temas contractuales y procedimientos de obra pública, verifica siempre la normativa vigente, las bases, el contrato y las directivas aplicables a tu proyecto. Este organizador es una herramienta de estudio, no un criterio de aprobación contractual.</div>
+      </div>
+    </section>
+
+    <div class="section-head"><h3>Recordatorios</h3><button class="ghost-btn" id="addReminderInline">＋ Crear</button></div>
+    <div class="card">
+      <div id="remindersList"><div class="empty">Todavía no tienes recordatorios.</div></div>
+      <div class="notice" id="reminderSupportNotice">Los recordatorios se comprueban mientras la aplicación está abierta. Para recibir notificaciones, activa el permiso en «Avisos». El navegador no garantiza alarmas locales con vibración cuando la aplicación está cerrada.</div>
+    </div>
+    <div class="footer-note">Tus registros se guardan en este navegador y en este dispositivo. Exporta un respaldo periódicamente. Para sincronizar entre dispositivos necesitas una copia externa.</div>
+  </main>
+</div>
+
+<dialog id="reminderDialog">
+  <div class="modal-head"><h3>Nuevo recordatorio</h3><button class="close" data-close="reminderDialog" aria-label="Cerrar">×</button></div>
+  <div class="modal-body">
+    <form id="reminderForm">
+      <div class="field"><label for="remTitle">¿Qué necesitas recordar?</label><input id="remTitle" required maxlength="90" placeholder="Ej. estudiar valorizaciones"></div>
+      <div class="two-col">
+        <div class="field"><label for="remArea">Área</label><select id="remArea"><option value="engineering">Ingeniería civil</option><option value="music">Música</option><option value="studies">Estudios</option><option value="general">Personal / general</option></select></div>
+        <div class="field"><label for="remRepeat">Repetición</label><select id="remRepeat"><option value="once">Una vez</option><option value="daily">Cada día</option><option value="weekly">Cada 7 días</option></select></div>
+      </div>
+      <div class="two-col">
+        <div class="field"><label for="remDate">Fecha</label><input id="remDate" type="date" required></div>
+        <div class="field"><label for="remTime">Hora</label><input id="remTime" type="time" required></div>
+      </div>
+      <div class="field"><label>Horarios sugeridos para ese día</label><div class="chips" id="remSlots"></div></div>
+      <div class="notice">Los recordatorios se activan cuando la aplicación está abierta. Las notificaciones y la vibración dependen de los permisos, el navegador y el dispositivo; no se garantiza una alarma si cierras la aplicación.</div>
+      <div class="btn-row"><button class="btn full" type="submit">Guardar recordatorio</button></div>
+    </form>
+  </div>
+</dialog>
+
+<dialog id="courseDialog">
+  <div class="modal-head"><h3>Añadir curso</h3><button class="close" data-close="courseDialog" aria-label="Cerrar">×</button></div>
+  <div class="modal-body">
+    <form id="courseForm">
+      <div class="field"><label for="courseName">Nombre del curso</label><input id="courseName" required placeholder="Ej. Primavera P6"></div>
+      <div class="field"><label for="courseDesc">Objetivo o resultado esperado</label><textarea id="courseDesc" placeholder="¿Qué necesitas aprender o elaborar?"></textarea></div>
+      <button class="btn purple full" type="submit">Crear curso</button>
+    </form>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  'use strict';
+  const STORAGE_KEY = 'mi-organizador-profesional-v1';
+  const $ = (s, root=document) => root.querySelector(s);
+  const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+  const today = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+  const id = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`;
+
+  const engineeringModules = [
+    {id:'normativa',title:'Marco normativo de obra pública',tag:'Prioridad alta',tasks:['Ubicar la Ley de Contrataciones del Estado y su Reglamento vigentes.','Reconocer a los actores: entidad, contratista, supervisor o inspector y residente.','Diferenciar ejecución por contrata y por administración directa.','Leer bases, contrato y expediente técnico, y marcar plazos y obligaciones.','Seguir el proceso en SEACE e identificar los documentos que se publican.','Revisar directivas de la entidad y de control aplicables a la obra.']},
+    {id:'valorizaciones',title:'Valorizaciones de obra',tag:'Prioridad alta',tasks:['Diferenciar valorización contractual, de mayores metrados y de prestaciones adicionales.','Revisar metrados ejecutados y su sustento en campo.','Comprender planilla de metrados, resumen y cálculo de valorización.','Identificar amortización de adelantos, retenciones y otros descuentos aplicables.','Revisar reajustes, índices y fórmulas polinómicas cuando correspondan.','Ordenar anexos, informes, calendario y documentos que sustentan la valorización.','Preparar un ejemplo completo de valorización con datos de práctica.']},
+    {id:'adicionales',title:'Prestaciones adicionales de obra',tag:'Prioridad alta',tasks:['Identificar la necesidad y el origen de una prestación adicional.','Diferenciar adicional, mayor metrado, deductivo y deductivo vinculante.','Revisar informe técnico, sustento, planos y especificaciones.','Comprender metrados, análisis de precios unitarios y presupuesto adicional.','Identificar el trámite, evaluación y aprobaciones según contrato y normativa aplicable.','Revisar incidencia acumulada y relación con deductivos vinculantes.','Preparar un expediente de estudio simulado con sus documentos.']},
+    {id:'plazo',title:'Ampliaciones de plazo y suspensiones',tag:'Prioridad alta',tasks:['Reconocer causales y hechos que pueden afectar el plazo contractual.','Comprender la ruta crítica del programa de ejecución vigente.','Registrar hechos y consultas en los documentos de obra correspondientes.','Identificar anotaciones, informes, solicitudes y sustento técnico.','Revisar cronograma actualizado y calendario de avance.','Estudiar el procedimiento y plazos según normativa y contrato aplicables.']},
+    {id:'deductivos',title:'Deductivos y mayores metrados',tag:'Gestión contractual',tasks:['Distinguir deductivo simple y deductivo vinculante.','Verificar partidas, planos y especificaciones afectadas.','Comparar metrados contractuales con metrados necesarios o ejecutados.','Elaborar cuadros comparativos y sustento técnico-económico.','Relacionar el deductivo con el adicional cuando corresponda.']},
+    {id:'liquidacion',title:'Liquidación de obra',tag:'Cierre de obra',tasks:['Comprender el objetivo y alcance de la liquidación.','Consolidar valorizaciones, reajustes, adelantos y amortizaciones.','Revisar adicionales, deductivos, penalidades y pagos efectuados.','Ordenar actas, resoluciones, comprobantes y documentos de cierre.','Preparar una estructura de liquidación técnico-financiera.']},
+    {id:'cuaderno',title:'Cuaderno de obra y comunicaciones',tag:'Documentación diaria',tasks:['Identificar el propósito de los asientos y quiénes están habilitados para registrarlos.','Redactar anotaciones claras, objetivas y cronológicas.','Diferenciar consultas, instrucciones, ocurrencias y constancias.','Vincular los asientos con informes, fotografías y documentos de sustento.','Revisar trazabilidad y archivo de comunicaciones.']},
+    {id:'informes',title:'Informes técnicos y control de calidad',tag:'Oficina técnica',tasks:['Estructurar informes técnicos: antecedentes, análisis, conclusiones y recomendaciones.','Revisar protocolos de concreto, acero, suelos y materiales.','Organizar certificados, resultados de ensayos y fichas técnicas.','Elaborar reportes de no conformidad y seguimiento de levantamiento.','Preparar panel fotográfico y anexos ordenados.']},
+    {id:'metrados',title:'Metrados, costos y avance físico',tag:'Soporte de gestión',tasks:['Interpretar partidas, unidades y especificaciones.','Realizar metrados desde planos y verificaciones de campo.','Revisar análisis de precios unitarios y rendimientos.','Comparar avance programado frente a avance ejecutado.','Relacionar metrados con valorizaciones e informes de avance.']},
+    {id:'recepcion',title:'Recepción de obra y garantías',tag:'Cierre de obra',tasks:['Comprender el procedimiento de recepción: solicitud, comité y pliego de observaciones.','Seguir el levantamiento de observaciones hasta el acta de recepción.','Identificar garantías: fiel cumplimiento, adelantos y vicios ocultos.','Reunir la documentación que alimenta la liquidación.']}
+  ];
+
+  const defaultCourses = [
+    {id:'contrata',name:'Contrataciones del Estado en obras',description:'Ley, Reglamento, bases, contrato y SEACE aplicados a obras públicas.',tasks:['Marco normativo y actores del proceso','Bases, contrato y expediente técnico','Adelantos, valorizaciones y adicionales','Ampliaciones de plazo y controversias','Recepción de obra y liquidación']},
+    {id:'s10',name:'S10 presupuestos y valorizaciones',description:'Presupuesto, análisis de precios, insumos y valorización mensual.',tasks:['Estructura del presupuesto','Partidas y análisis de precios unitarios','Insumos, gastos generales y fórmula polinómica','Valorización mensual y reportes','Presupuesto de adicional y deductivo']},
+    {id:'excel-obra',name:'Excel avanzado aplicado a obra',description:'Hojas de cálculo para metrados, valorizaciones, cuadros comparativos y seguimiento.',tasks:['Tablas, filtros y validación de datos','Funciones SI, SUMAR.SI.CONJUNTO y búsquedas','Tablas dinámicas y reportes','Plantilla de metrados y valorización','Control de avance y panel de seguimiento']},
+    {id:'msproject',name:'MS Project para obras públicas',description:'Cronograma de ejecución, ruta crítica y seguimiento de avance.',tasks:['EDT y actividades','Vínculos y duraciones','Ruta crítica y línea base','Actualizar avance','Calendario valorizado y reportes']},
+    {id:'autocad-civil3d',name:'AutoCAD y Civil 3D',description:'Planos, detalles y herramientas para trabajos de ingeniería civil.',tasks:['Capas, bloques y referencias externas','Edición y presentación de planos','Superficies y puntos en Civil 3D','Perfiles y secciones básicas','Láminas y entrega de planos']},
+    {id:'revit',name:'BIM con Revit',description:'Modelado, metrados desde el modelo y documentación.',tasks:['Interfaz, niveles y familias','Modelado de elementos estructurales','Metrados desde el modelo','Planos y láminas','Automatización con scripts']}
+  ];
+
+  const emptyData = () => ({tasks:{},fieldLogs:[],musicLogs:[],courses:defaultCourses.map(c=>({...c,tasks:[...c.tasks]})),reminders:[],goal:{title:'',date:'',songs:[]},coursesV:3});
+  const normaliseData = raw => {
+    const base=emptyData();
+    if(!raw || typeof raw!=='object' || Array.isArray(raw)) return base;
+    const safeText=(v,max=2000)=>typeof v==='string'?v.slice(0,max):'';
+    const safeId=v=>/^[a-zA-Z0-9_-]{1,100}$/.test(String(v||''))?String(v):id();
+    const courses=Array.isArray(raw.courses)?raw.courses.filter(c=>c&&typeof c==='object'&&typeof c.name==='string'&&Array.isArray(c.tasks)).map(c=>({id:safeId(c.id),name:safeText(c.name,120),description:safeText(c.description,500),tasks:c.tasks.filter(t=>typeof t==='string').map(t=>safeText(t,300)).slice(0,300)})):base.courses;
+    const reminders=Array.isArray(raw.reminders)?raw.reminders.filter(r=>r&&typeof r==='object'&&typeof r.title==='string'&&Number.isFinite(Date.parse(r.nextAt))).map(r=>({id:safeId(r.id),title:safeText(r.title,90),area:['engineering','music','studies','general'].includes(r.area)?r.area:'general',repeat:['once','daily','weekly'].includes(r.repeat)?r.repeat:'once',nextAt:new Date(r.nextAt).toISOString(),enabled:r.enabled!==false,ringing:!!r.ringing,firedAt:safeText(r.firedAt,40)})).slice(0,1000):[];
+    const goal=raw.goal&&typeof raw.goal==='object'?raw.goal:{};
+    return {
+      tasks:raw.tasks&&typeof raw.tasks==='object'&&!Array.isArray(raw.tasks)?Object.fromEntries(Object.entries(raw.tasks).filter(([k,v])=>typeof k==='string'&&k.length<250&&typeof v==='boolean')):{},
+      fieldLogs:Array.isArray(raw.fieldLogs)?raw.fieldLogs.filter(x=>x&&typeof x==='object').slice(0,5000).map(x=>({date:safeText(x.date,10),type:safeText(x.type,80),activity:safeText(x.activity,300),learning:safeText(x.learning,3000),question:safeText(x.question,2000)})):[],
+      musicLogs:Array.isArray(raw.musicLogs)?raw.musicLogs.filter(x=>x&&typeof x==='object'&&Number.isFinite(Number(x.minutes))).slice(0,5000).map(x=>({date:safeText(x.date,10),minutes:Math.max(1,Math.min(300,Number(x.minutes))),kind:x.kind==='free'?'free':'technical',focus:safeText(x.focus,300),notes:safeText(x.notes,2000)})):[],
+      courses,reminders,
+      goal:{title:safeText(goal.title,150),date:safeText(goal.date,10),songs:Array.isArray(goal.songs)?goal.songs.filter(x=>x&&typeof x.name==='string').slice(0,300).map(x=>({id:safeId(x.id),name:safeText(x.name,160),ready:!!x.ready})):[]},
+      coursesV:Number.isFinite(Number(raw.coursesV))?Number(raw.coursesV):0
+    };
+  };
+  const load = () => {
+    try { return normaliseData(JSON.parse(localStorage.getItem(STORAGE_KEY)||'null')); }
+    catch (e) { console.warn('No se pudo leer el almacenamiento local.', e); return emptyData(); }
+  };
+  function migrateData(d){
+    if(d.coursesV!==3){
+      d.courses=[...defaultCourses.map(c=>({...c,tasks:[...c.tasks]})),...d.courses.filter(c=>!['excel','project','autocad','etabs'].includes(c.id)&&!defaultCourses.some(x=>x.id===c.id))];
+      d.coursesV=3;
+    }
+    return d;
+  }
+  let data = load();
+  const dataNeedsMigration = data.coursesV!==3;
+  data = migrateData(data);
+  const save = () => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); return true; }
+    catch (e) { console.error('No se pudieron guardar los datos.',e); alert('No se pudieron guardar los cambios. Exporta un respaldo y libera espacio del navegador.'); return false; }
+  };
+  if(dataNeedsMigration) save();
+  const escapeHTML = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const countTasks = modules => { let total=0,done=0; modules.forEach(m=>m.tasks.forEach((_,i)=>{total++;if(data.tasks[`${m.id}:${i}`])done++;})); return {total,done,pct:total?Math.round(done/total*100):0}; };
+
+  function renderEngineering() {
+    const root = $('#engineeringTopics');
+    root.innerHTML = engineeringModules.map(m => {
+      const done = m.tasks.filter((_,i)=>data.tasks[`${m.id}:${i}`]).length;
+      const pct = Math.round(done/m.tasks.length*100);
+      return `<details class="card topic"><summary><div><div class="topic-title">${escapeHTML(m.title)}</div><div class="topic-meta">${done}/${m.tasks.length} actividades completadas · ${escapeHTML(m.tag)}</div></div><span class="pill ${pct===100?'green':''}">${pct}%</span></summary><div class="topic-body">${m.tasks.map((t,i)=>{const key=`${m.id}:${i}`,checked=!!data.tasks[key];return `<label class="checkline ${checked?'done':''}"><input type="checkbox" data-task="${key}" ${checked?'checked':''}><span>${escapeHTML(t)}</span></label>`;}).join('')}</div></details>`;
+    }).join('');
+    const p = countTasks(engineeringModules);
+    $('#engProgress').style.width = p.pct+'%'; $('#engPct').textContent=p.pct+'%';
+    $('#engTopics').textContent=engineeringModules.length; $('#fieldCount').textContent=data.fieldLogs.length;
+    renderFieldLogs();
+  }
+  function renderFieldLogs() {
+    const root=$('#fieldLogs');
+    if (!data.fieldLogs.length) { root.innerHTML='<div class="empty" style="margin-top:12px">Todavía no has registrado aprendizajes de obra.</div>'; return; }
+    root.innerHTML=data.fieldLogs.slice(0,8).map(x=>`<div class="log-item"><strong>${escapeHTML(x.date)} · ${escapeHTML(x.type)} — ${escapeHTML(x.activity)}</strong><p>${escapeHTML(x.learning||'Sin descripción')}</p>${x.question?`<p><b>Duda:</b> ${escapeHTML(x.question)}</p>`:''}</div>`).join('');
+  }
+  function weekStart(date) { const d=new Date(date+'T12:00:00'); const day=(d.getDay()+6)%7; d.setDate(d.getDate()-day); return d.toISOString().slice(0,10); }
+  function renderMusic() {
+    const start=weekStart(today());
+    const week=data.musicLogs.filter(x=>x.kind==='technical' && x.date>=start && x.date<addDays(start,6));
+    const dailyMinutes=new Map();
+    week.forEach(x=>dailyMinutes.set(x.date,(dailyMinutes.get(x.date)||0)+x.minutes));
+    const completed=[...dailyMinutes.values()].filter(minutes=>minutes>=60).length;
+    $('#musicProgress').style.width=(completed/6*100)+'%'; $('#musicPct').textContent=completed+'/6'; $('#musicCount').textContent=week.length;
+    $('#musicLogs').innerHTML=data.musicLogs.length ? data.musicLogs.slice(0,10).map(x=>`<div class="log-item"><strong>${escapeHTML(x.date)} · ${x.kind==='free'?'Canto libre':'Práctica vocal'} · ${x.minutes} min</strong><p>${escapeHTML(x.focus||'Sin enfoque indicado')}${x.notes?'\n'+escapeHTML(x.notes):''}</p></div>`).join('') : '<div class="empty" style="margin-top:12px">Todavía no has registrado sesiones musicales.</div>';
+  }
+  function addDays(date, n) { const d=new Date(date+'T12:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+  function renderCourses() {
+    const root=$('#coursesList'); let total=0,done=0;
+    root.innerHTML=data.courses.map(c=>{
+      const n=c.tasks.length, d=c.tasks.filter((_,i)=>!!data.tasks[`course:${c.id}:${i}`]).length; total+=n; done+=d;
+      return `<details class="card topic"><summary><div><div class="topic-title">${escapeHTML(c.name)}</div><div class="topic-meta">${escapeHTML(c.description||'Curso personal')} · ${d}/${n} módulos</div></div><span class="pill purple">${n?Math.round(d/n*100):0}%</span></summary><div class="topic-body">${c.tasks.map((t,i)=>{const key=`course:${c.id}:${i}`,checked=!!data.tasks[key];return `<label class="checkline ${checked?'done':''}"><input type="checkbox" data-task="${key}" ${checked?'checked':''}><span>${escapeHTML(t)}</span></label>`;}).join('')}<div class="inline"><input data-newtask placeholder="Añadir clase o módulo"><button class="btn purple" data-add-task="${escapeHTML(c.id)}" type="button">Añadir</button></div><div class="btn-row"><button class="btn danger" data-delete-course="${escapeHTML(c.id)}" type="button">Eliminar curso</button></div></div></details>`;
+    }).join('') || '<div class="empty">No hay cursos. Añade uno para comenzar.</div>';
+    const pct=total?Math.round(done/total*100):0;
+    $('#studyProgress').style.width=pct+'%'; $('#studyPct').textContent=pct+'%'; $('#courseCount').textContent=data.courses.length; $('#courseDone').textContent=done;
+  }
+  const areaName = a => ({engineering:'Ingeniería civil',music:'Música',studies:'Estudios',general:'General'}[a]||'General');
+  function renderReminders() {
+    const root=$('#remindersList'); const items=data.reminders.filter(r=>r.enabled).sort((a,b)=>new Date(a.nextAt)-new Date(b.nextAt));
+    if(!items.length){root.innerHTML='<div class="empty">Todavía no tienes recordatorios activos.</div>';return;}
+    root.innerHTML=items.map(r=>`<div class="reminder-item"><div><strong>${escapeHTML(r.title)}</strong><small>${areaName(r.area)} · ${new Date(r.nextAt).toLocaleString('es-PE',{dateStyle:'medium',timeStyle:'short'})} · ${r.repeat==='once'?'Una vez':r.repeat==='daily'?'Diario':'Cada 7 días'}</small></div><div class="btn-row" style="margin:0">${r.ringing?`<button class="btn light" data-snooze="${escapeHTML(r.id)}" type="button">Posponer 10 min</button><button class="btn" data-done-rem="${escapeHTML(r.id)}" type="button">Listo</button>`:''}<button class="btn danger" data-delete-reminder="${escapeHTML(r.id)}" type="button">Quitar</button></div></div>`).join('');
+  }
+  const localDate=iso=>{const d=new Date(iso);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+  function renderToday(){
+    const t=today();
+    const items=data.reminders.filter(r=>r.enabled&&(localDate(r.nextAt)===t||r.ringing)).sort((a,b)=>new Date(a.nextAt)-new Date(b.nextAt));
+    const hasMusic=data.musicLogs.some(x=>x.date===t);
+    const rows=items.map(r=>`<div class="agenda-item"><div class="agenda-time">${r.ringing?'Ahora':new Date(r.nextAt).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'})}</div><div><strong>${escapeHTML(r.title)}</strong><div class="muted">${areaName(r.area)}</div></div></div>`);
+    rows.push(`<div class="agenda-item"><div class="agenda-time">${hasMusic?'Hecho':'Hoy'}</div><div><strong>${new Date().getDay()===0?'Canto libre':'Práctica vocal'}</strong><div class="muted">${hasMusic?'Sesión registrada':'Aún sin registrar'}</div></div></div>`);
+    $('#agendaList').innerHTML=rows.join(''); $('#agendaCount').textContent=items.length+(items.length===1?' aviso':' avisos');
+    const act=new Set([...data.musicLogs,...data.fieldLogs].map(x=>x.date));
+    let streak=0,d=act.has(t)?t:addDays(t,-1); while(act.has(d)){streak++;d=addDays(d,-1);}
+    const start=weekStart(t), end=addDays(start,7);
+    const mins=data.musicLogs.filter(x=>x.date>=start&&x.date<end).reduce((a,x)=>a+x.minutes,0);
+    const obra=data.fieldLogs.filter(x=>x.date>=start&&x.date<end).length;
+    $('#statRow').innerHTML=[[streak,'días de racha'],[mins,'min de canto'],[obra,'notas de obra']].map(([n,l])=>`<div class="stat"><b>${n}</b><span class="muted">${l}</span></div>`).join('');
+    $('#streakPill').textContent=streak+(streak===1?' día':' días');
+    $('#weekDots').innerHTML=['L','M','X','J','V','S','D'].map((l,i)=>{const dd=addDays(start,i);return `<div class="dot ${act.has(dd)?'on':''} ${dd===t?'now':''}"><i></i><span>${l}</span></div>`;}).join('');
+  }
+  function renderGoal(){
+    const g=data.goal;
+    if(document.activeElement!==$('#goalTitle'))$('#goalTitle').value=g.title;
+    $('#goalDate').value=g.date;
+    const n=g.songs.length, ok=g.songs.filter(x=>x.ready).length;
+    $('#goalFill').style.width=(n?ok/n*100:0)+'%'; $('#goalText').textContent=`Repertorio: ${ok}/${n} canciones listas`;
+    const days=g.date?Math.ceil((new Date(g.date+'T12:00:00')-new Date())/864e5):null;
+    $('#goalDays').textContent=days===null?'Sin fecha':days>=0?`Faltan ${days} días`:'Fecha pasada';
+    $('#songList').innerHTML=g.songs.map(x=>`<div class="song ${x.ready?'done':''}"><input type="checkbox" data-song="${escapeHTML(x.id)}" ${x.ready?'checked':''}><span>${escapeHTML(x.name)}</span><button type="button" data-del-song="${escapeHTML(x.id)}" aria-label="Quitar canción">×</button></div>`).join('');
+  }
+  function renderSlots(){
+    const dow=new Date(($('#remDate').value||today())+'T12:00:00').getDay();
+    const slots=dow===0?[['Mañana','09:00'],['Tarde','15:00']]:dow===6?[['Tras el trabajo','12:30'],['Tarde libre','15:00']]:[['Antes del trabajo','06:30'],['Almuerzo','13:00'],['Después de cenar','20:00']];
+    $('#remSlots').innerHTML=slots.map(([l,h])=>`<button type="button" class="chip" data-slot="${h}">${l} · ${h}</button>`).join('');
+  }
+  $('#goalTitle').addEventListener('input',e=>{data.goal.title=e.target.value;save();});
+  $('#goalDate').addEventListener('change',e=>{data.goal.date=e.target.value;save();renderGoal();});
+  $('#addSong').addEventListener('click',()=>{const el=$('#songName'),name=el.value.trim();if(!name)return;data.goal.songs.push({id:id(),name,ready:false});el.value='';save();renderGoal();});
+  function renderAll(){
+    const open=$$('details[open]').map(d=>d.querySelector('.topic-title').textContent);
+    renderEngineering();renderMusic();renderCourses();renderReminders();renderGoal();renderToday();
+    $$('details.topic').forEach(d=>{if(open.includes(d.querySelector('.topic-title').textContent))d.open=true;});
+  }
+
+  // Navegación: cada área tiene su propia ventana dentro de la aplicación.
+  $$('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+    $$('.tab').forEach(x=>x.classList.toggle('active',x===btn));
+    $$('.view').forEach(x=>x.classList.toggle('active',x.id===`view-${btn.dataset.view}`));
+    window.scrollTo({top:0,behavior:'smooth'});
+  }));
+  document.addEventListener('change',e=>{
+    const key=e.target.dataset.task;
+    if(key){data.tasks[key]=e.target.checked;save();renderAll();}
+    const sid=e.target.dataset.song;
+    if(sid){const sg=data.goal.songs.find(x=>x.id===sid);if(sg){sg.ready=e.target.checked;save();renderGoal();}}
+  });
+  document.addEventListener('click',e=>{
+    const t=e.target.dataset;
+    if(t.slot)$('#remTime').value=t.slot;
+    if(t.delSong){data.goal.songs=data.goal.songs.filter(x=>x.id!==t.delSong);save();renderGoal();}
+    if(t.addTask){const inp=e.target.previousElementSibling,txt=inp.value.trim(),c=data.courses.find(x=>x.id===t.addTask);if(c&&txt){c.tasks.push(txt);save();renderAll();}}
+    const sr=t.snooze||t.doneRem;
+    if(sr){const r=data.reminders.find(x=>x.id===sr);if(r){r.ringing=false;if(r.repeat==='once')r.enabled=false;if(t.snooze){const n={id:id(),title:r.title,area:r.area,repeat:'once',nextAt:new Date(Date.now()+600000).toISOString(),enabled:true};data.reminders.push(n);}save();renderReminders();renderToday();}}
+    const rid=e.target.dataset.deleteReminder;
+    if(rid){data.reminders=data.reminders.filter(r=>r.id!==rid);save();renderReminders();}
+    const cid=e.target.dataset.deleteCourse;
+    if(cid && confirm('¿Eliminar este curso y sus avances?')){data.courses=data.courses.filter(c=>c.id!==cid);Object.keys(data.tasks).filter(k=>k.startsWith(`course:${cid}:`)).forEach(k=>delete data.tasks[k]);save();renderCourses();}
+  });
+
+  $('#fieldDate').value=today(); $('#musicDate').value=today(); $('#todayText').textContent=new Date().toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  $('#fieldForm').addEventListener('submit',e=>{
+    e.preventDefault(); data.fieldLogs.unshift({date:$('#fieldDate').value,type:$('#fieldType').value,activity:$('#fieldActivity').value.trim(),learning:$('#fieldLearning').value.trim(),question:$('#fieldQuestion').value.trim()});
+    save(); e.target.reset(); $('#fieldDate').value=today(); renderEngineering(); renderToday();
+  });
+  $('#musicForm').addEventListener('submit',e=>{
+    e.preventDefault(); const date=$('#musicDate').value; const day=new Date(date+'T12:00:00').getDay();
+    data.musicLogs.unshift({date,minutes:Number($('#musicMinutes').value),kind:day===0?'free':'technical',focus:$('#musicFocus').value.trim(),notes:$('#musicNotes').value.trim()});
+    save(); e.target.reset(); $('#musicDate').value=today(); $('#musicMinutes').value=60; renderMusic(); renderToday();
+  });
+
+  const reminderDialog=$('#reminderDialog'), courseDialog=$('#courseDialog');
+  function openDialog(d){ if(typeof d.showModal==='function')d.showModal(); else alert('Tu navegador no admite ventanas de diálogo.'); }
+  $('#reminderBtn').addEventListener('click',()=>{ $('#remDate').value=today(); $('#remTime').value='20:00'; renderSlots(); openDialog(reminderDialog); });
+  $('#addReminderInline').addEventListener('click',()=>{ $('#remDate').value=today(); $('#remTime').value='20:00'; renderSlots(); openDialog(reminderDialog); });
+  $('#remDate').addEventListener('change',renderSlots);
+  $('#addCourseBtn').addEventListener('click',()=>openDialog(courseDialog));
+  $$('[data-close]').forEach(b=>b.addEventListener('click',()=>$('#'+b.dataset.close).close()));
+  [reminderDialog,courseDialog].forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close();}));
+  $('#courseForm').addEventListener('submit',e=>{
+    e.preventDefault(); const name=$('#courseName').value.trim(); const description=$('#courseDesc').value.trim();
+    if(!name)return; data.courses.push({id:id(),name,description,tasks:['Definir temario y objetivos','Estudiar conceptos principales','Realizar ejercicio práctico','Registrar resultado o proyecto']});
+    save(); renderCourses(); e.target.reset(); courseDialog.close();
+  });
+
+  $('#reminderForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const title=$('#remTitle').value.trim();
+    if(!title){alert('Escribe qué necesitas recordar.');return;}
+    const localDateTime=$('#remDate').value+'T'+$('#remTime').value;
+    const at=new Date(localDateTime);
+    if(Number.isNaN(at.getTime())){alert('Verifica la fecha y la hora.');return;}
+    if(at.getTime()<Date.now()-60000){alert('Elige una fecha y hora futuras.');return;}
+    data.reminders.push({id:id(),title,area:$('#remArea').value,repeat:$('#remRepeat').value,nextAt:at.toISOString(),enabled:true});
+    save(); renderReminders(); renderToday(); e.target.reset(); reminderDialog.close();
+    if('Notification' in window && Notification.permission==='granted') checkReminders();
+    else updateReminderSupportNotice();
+  });
+
+  async function requestNotificationPermission(){
+    if(!('Notification' in window)){alert('Este navegador no admite notificaciones web. Los recordatorios seguirán apareciendo dentro de la aplicación.');updateReminderSupportNotice();return false;}
+    if(!window.isSecureContext && location.hostname!=='localhost'){alert('Las notificaciones requieren que la aplicación se abra mediante HTTPS.');updateReminderSupportNotice();return false;}
+    try {
+      const permission=Notification.permission==='default'?await Notification.requestPermission():Notification.permission;
+      updateReminderSupportNotice();
+      if(permission==='granted') alert('Permiso de notificaciones concedido. Recibirás avisos mientras la aplicación esté activa o vuelva a primer plano.');
+      else alert('No se concedió permiso para notificaciones.');
+      return permission==='granted';
+    } catch(err){console.warn(err);updateReminderSupportNotice();return false;}
+  }
+  $('#notifyBtn').addEventListener('click',async()=>{
+    let vibrated=false;
+    try { if(navigator.vibrate) vibrated=navigator.vibrate([180,100,180]); } catch(e) { /* API no disponible */ }
+    await requestNotificationPermission();
+    if(!vibrated) alert('La vibración de prueba no está disponible en este navegador o dispositivo.');
+  });
+
+  // Los recordatorios web se comprueban mientras la aplicación está abierta.
+  // No se usa TimestampTrigger: no es una API web interoperable/estable.
+  function updateReminderSupportNotice(){
+    const el=$('#reminderSupportNotice');
+    if(!el)return;
+    const secure=window.isSecureContext || location.hostname==='localhost';
+    const permission=('Notification' in window)?Notification.permission:'unsupported';
+    if(!secure) el.textContent='Abre la aplicación desde una dirección HTTPS para habilitar Service Worker y notificaciones. En un archivo local algunas funciones no estarán disponibles.';
+    else if(permission==='granted') el.textContent='Notificaciones permitidas. Los avisos se comprueban mientras la aplicación está abierta o vuelve a primer plano. El navegador no garantiza alarmas locales con la aplicación cerrada; la vibración depende del dispositivo.';
+    else if(permission==='denied') el.textContent='Las notificaciones están bloqueadas en el navegador. Cambia el permiso del sitio desde la configuración del navegador. Los recordatorios seguirán visibles dentro de la aplicación.';
+    else el.textContent='Activa «Avisos» para permitir notificaciones. Los recordatorios se comprueban mientras la aplicación está abierta; no se garantiza una alarma ni vibración cuando está cerrada.';
+  }
+  async function sendReminder(r){
+    const title='Recordatorio · '+r.title;
+    const options={body:areaName(r.area),icon:'icon-192.png',badge:'icon-192.png',tag:r.id,renotify:true,vibrate:[250,120,250,120,350],data:{url:'./index.html'}};
+    let sent=false;
+    try{
+      if('Notification' in window && Notification.permission==='granted'){
+        if('serviceWorker' in navigator && window.isSecureContext){
+          const reg=await navigator.serviceWorker.ready;
+          await reg.showNotification(title,options);
+          sent=true;
+        } else { new Notification(title,options); sent=true; }
+      }
+    }catch(err){console.warn('No se pudo mostrar la notificación.',err);}
+    // La vibración directa solo se intenta cuando la página puede ejecutarla.
+    try { if(navigator.vibrate && document.visibilityState==='visible') navigator.vibrate([250,120,250,120,350]); } catch(e) { /* API no disponible */ }
+    if(!sent && document.visibilityState==='visible') alert(title+'\n'+areaName(r.area));
+  }
+  async function checkReminders(){
+    const now=Date.now(); let changed=false;
+    for(const r of data.reminders){
+      if(!r.enabled || (r.ringing&&r.repeat==='once') || new Date(r.nextAt).getTime()>now) continue;
+      await sendReminder(r);
+      r.ringing=true;
+      if(r.repeat==='once'){r.firedAt=new Date().toISOString();}
+      else {const d=new Date(r.nextAt); d.setDate(d.getDate()+(r.repeat==='daily'?1:7)); while(d.getTime()<=now)d.setDate(d.getDate()+(r.repeat==='daily'?1:7)); r.nextAt=d.toISOString();}
+      changed=true;
+    }
+    if(changed){save();renderReminders();renderToday();}
+  }
+  setInterval(checkReminders,15000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkReminders();});
+  checkReminders();
+
+  // Exportación e importación del respaldo local.
+  const exportBtn=document.createElement('button'); exportBtn.className='ghost-btn'; exportBtn.textContent='Exportar respaldo'; exportBtn.style.margin='0 4px 18px';
+  exportBtn.addEventListener('click',()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`respaldo-organizador-profesional-${today()}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+  const importLabel=document.createElement('label'); importLabel.className='ghost-btn'; importLabel.textContent='Importar respaldo'; importLabel.style.display='inline-block'; importLabel.style.margin='0 4px 18px'; importLabel.style.cursor='pointer';
+  const importInput=document.createElement('input'); importInput.type='file'; importInput.accept='application/json'; importInput.hidden=true;
+  importInput.addEventListener('change',async()=>{const f=importInput.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!obj||typeof obj!=='object'||!obj.tasks||!Array.isArray(obj.reminders))throw new Error('Formato no válido');if(!confirm('Importar reemplazará los registros actuales de este dispositivo. ¿Deseas continuar?'))return;data=migrateData(normaliseData(obj));save();renderAll();updateReminderSupportNotice();alert('Respaldo importado correctamente.');}catch(err){console.error(err);alert('No se pudo importar el archivo. Verifica que sea un respaldo válido.');}finally{importInput.value='';}});
+  importLabel.append(importInput); $('.footer-note').before(exportBtn,importLabel);
+
+  // Instalación como PWA en navegadores compatibles (principalmente Android/Chrome).
+  let installPrompt=null;
+  const installBtn=$('#installBtn');
+  window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;installBtn.classList.remove('hidden');});
+  installBtn.addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installBtn.classList.add('hidden');});
+  window.addEventListener('appinstalled',()=>installBtn.classList.add('hidden'));
+
+  if('serviceWorker' in navigator && window.isSecureContext){
+    window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').then(()=>console.info('Service Worker registrado.')).catch(err=>console.warn('No se pudo registrar el Service Worker.',err)));
+  }
+  renderAll();
+  updateReminderSupportNotice();
+})();
+</script>
+</body>
+</html>

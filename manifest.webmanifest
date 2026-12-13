@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Mi organizador profesional",
+  "short_name": "Mi organizador",
+  "description": "Organiza ingeniería civil, música y formación profesional.",
+  "lang": "es-PE",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#f3f6fa",
+  "theme_color": "#172b4d",
+  "categories": ["productivity", "education"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
